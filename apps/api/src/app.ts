@@ -11,6 +11,8 @@ import { authRouter } from "./modules/auth/auth.routes";
 import { contentRouter, courseRouter } from "./modules/courses/courses.routes";
 import { videoRouter } from "./modules/videos/videos.routes";
 import { adminRouter } from "./modules/admin/admin.routes";
+import { learningRouter } from "./modules/learning/learning.routes";
+import { quizRouter } from "./modules/quizzes/quizzes.routes";
 
 export const app = express();
 
@@ -40,5 +42,7 @@ app.use("/courses", courseRouter);
 app.use("/", contentRouter);
 app.use("/videos", videoRouter);
 app.use("/admin", adminRouter);
+app.use("/", learningRouter);
+app.use("/", quizRouter);
 
 app.use(errorHandler);

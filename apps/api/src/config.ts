@@ -16,6 +16,9 @@ const schema = z.object({
   REFRESH_TTL: z.string().default("7d"),
 AWS_REGION: z.string().default("ap-south-1"),
   S3_BUCKET: z.string(),
+    CLOUDFRONT_DOMAIN: z.string().optional(),
+  CLOUDFRONT_KEY_PAIR_ID: z.string().optional(),
+  CLOUDFRONT_PRIVATE_KEY_PATH: z.string().default("secrets/cf-private.pem"),
 });
 
 export const config = schema.parse(process.env);
