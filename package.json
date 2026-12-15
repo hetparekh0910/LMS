@@ -11,6 +11,7 @@
     "db:migrate": "npm run migrate -w @lms/db --",
     "db:seed": "npm run seed -w @lms/db",
     "db:studio": "npm run studio -w @lms/db",
-    "test": "npm test -w @lms/api"
+    "test": "npm test -w @lms/api",
+    "dev:web": "npm run dev -w @lms/web"
   }
 }

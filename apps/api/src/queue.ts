@@ -9,7 +9,12 @@ let queue: Queue | null = null;
 export function transcodeQueue() {
   if (!queue) {
     queue = new Queue(TRANSCODE_QUEUE, {
-      connection: redisConnection(config.REDIS_URL),
+      connection: {
+        ...redisConnection(config.REDIS_URL),
+        maxRetriesPerRequest: 2, // fail fast instead of waiting forever
+        connectTimeout: 10000,
+        keepAlive: 10000,
+      },
       defaultJobOptions: {
         attempts: 2,
         backoff: { type: "exponential", delay: 5000 },
@@ -20,3 +25,4 @@ export function transcodeQueue() {
   }
   return queue;
 }
+    

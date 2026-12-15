@@ -66,11 +66,18 @@ videoRouter.post(
       where: { id: asset.id },
       data: { status: VideoStatus.PROCESSING, progress: 0, errorMessage: null },
     });
-    await transcodeQueue().add(
-      "transcode",
-      { assetId: asset.id },
-      { jobId: `${asset.id}-${Date.now()}` }
-    );
+      try {
+      await transcodeQueue().add(
+        "transcode",
+        { assetId: asset.id },
+        { jobId: `${asset.id}-${Date.now()}` }
+      );
+    } catch {
+      // roll back so the instructor can retry
+      await prisma.videoAsset.update({ where: { id: asset.id }, data: { status: VideoStatus.UPLOADED } });
+      await prisma.lesson.updateMany({ where: { videoAssetId: asset.id }, data: { videoAssetId: null } });
+      throw new HttpError(503, "Video queue is unavailable, please try again in a minute");
+    }
     res.status(202).json({ assetId: asset.id, status: VideoStatus.PROCESSING });
   })
 );
