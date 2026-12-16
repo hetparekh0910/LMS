@@ -191,9 +191,17 @@ export default function Builder() {
   const [quizTitle, setQuizTitle] = useState("");
   const [preview, setPreview] = useState<string | null>(null);
   const [quizText, setQuizText] = useState("What does HLS stand for?\n*HTTP Live Streaming\nHigh Latency Stream\n");
+  const [price, setPrice] = useState("");
 
-  const load = () => api("GET", `/courses/${id}`).then((r) => setCourse(r.course));
-  useEffect(() => { load(); }, [id]);
+  const load = () =>
+    api("GET", `/courses/${id}`).then((r) => {
+      setCourse(r.course);
+      setPrice((prev) => (prev === "" ? String(r.course.price / 100) : prev));
+    });
+
+  useEffect(() => {
+    load();
+  }, [id]);
 
   const processing = course?.sections.some((s: any) => s.lessons.some((l: any) => l.videoAsset?.status === "PROCESSING"));
   useEffect(() => {
@@ -212,7 +220,15 @@ export default function Builder() {
   return (
     <>
       <h2>{course.title} <span className="badge">{course.status}</span></h2>
-      {msg && <p className={/submitted|created|uploaded/.test(msg) ? "ok" : "error"}>{msg}</p>}
+      {msg && <p className={/submitted|created|uploaded|saved/.test(msg) ? "ok" : "error"}>{msg}</p>}
+
+      <div className="card row" style={{ marginBottom: 16 }}>
+        <span className="muted">Price in INR (0 = free, otherwise ₹1 or more)</span>
+        <input type="number" min="0" style={{ width: 120, marginBottom: 0 }} value={price} onChange={(e) => setPrice(e.target.value)} />
+        <button onClick={() => run(() => api("PATCH", `/courses/${id}`, { price: Math.round(Number(price) * 100) }), "Price saved")}>
+          Save price
+        </button>
+      </div>
 
       {course.sections.map((s: any) => (
         <div key={s.id} className="card" style={{ marginBottom: 10 }}>
@@ -290,12 +306,21 @@ export default function Builder() {
         }, "Quiz created")}>Create quiz</button>
       </div>
 
-      {(course.status === "DRAFT" || course.status === "UNPUBLISHED") && (
-        <button onClick={() => run(() => api("POST", `/courses/${id}/submit`), "Course submitted for review")}>
-          Submit for review
-        </button>
-      )}
-      {course.status === "PENDING_REVIEW" && <p className="muted">Waiting for admin approval.</p>}
+      <div className="card">
+        <strong>Status: {course.status}</strong>
+        {(course.status === "DRAFT" || course.status === "UNPUBLISHED") && (
+          <div style={{ marginTop: 8 }}>
+            <button onClick={() => run(() => api("POST", `/courses/${id}/submit`), "Course submitted for review")}>
+              Submit for review
+            </button>
+            <p className="muted">Needs at least one lesson, and every video lesson must be READY.</p>
+          </div>
+        )}
+        {course.status === "PENDING_REVIEW" && <p className="muted">Waiting for admin approval.</p>}
+        {course.status === "PUBLISHED" && (
+          <p className="ok">Published. Students can enroll or buy it. No review needed.</p>
+        )}
+      </div>
     </>
   );
 }

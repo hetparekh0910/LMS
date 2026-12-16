@@ -17,6 +17,7 @@ export default function MyLearning() {
             <p className="muted">{e.course.instructor.name}</p>
             <div className="bar"><div style={{ width: `${e.percent}%` }} /></div>
             <p className="muted">{e.percent}% complete</p>
+      {e.certificateCode && <p><Link to={`/verify/${e.certificateCode}`}>🎓 Certificate ({e.certificateCode})</Link></p>}
             <Link className="btn" to={`/learn/${e.course.id}`}>{e.percent === 0 ? "Start" : "Continue"}</Link>
           </div>
         ))}

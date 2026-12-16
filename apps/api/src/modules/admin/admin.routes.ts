@@ -48,3 +48,22 @@ adminRouter.post(
     res.json({ course: updated });
   })
 );
+adminRouter.get(
+  "/stats",
+  asyncHandler(async (_req, res) => {
+    const [ledger, users, courses, sales] = await Promise.all([
+      prisma.earningLedger.aggregate({ _sum: { gross: true, platformFee: true, net: true } }),
+      prisma.user.groupBy({ by: ["role"], _count: { _all: true } }),
+      prisma.course.groupBy({ by: ["status"], _count: { _all: true } }),
+      prisma.payment.count({ where: { status: "PAID" } }),
+    ]);
+    res.json({
+      gross: ledger._sum.gross ?? 0,
+      platformFee: ledger._sum.platformFee ?? 0,
+      instructorNet: ledger._sum.net ?? 0,
+      sales,
+      users: Object.fromEntries(users.map((u) => [u.role, u._count._all])),
+      courses: Object.fromEntries(courses.map((c) => [c.status, c._count._all])),
+    });
+  })
+);

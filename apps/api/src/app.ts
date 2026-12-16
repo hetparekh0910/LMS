@@ -13,11 +13,29 @@ import { videoRouter } from "./modules/videos/videos.routes";
 import { adminRouter } from "./modules/admin/admin.routes";
 import { learningRouter } from "./modules/learning/learning.routes";
 import { quizRouter } from "./modules/quizzes/quizzes.routes";
+import { certificateRouter } from "./modules/certificates/certificates.routes";
+import { paymentRouter, razorpayWebhook } from "./modules/payments/payments.routes";
+import { instructorRouter } from "./modules/instructor/instructor.routes";
 
 export const app = express();
 
 app.use(helmet());
-app.use(cors({ origin: config.WEB_URL, credentials: true }));
+app.use(
+  cors({
+    origin: (origin, cb) => {
+      const ok =
+        !origin ||
+        origin === config.WEB_URL ||
+        (config.NODE_ENV !== "production" && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin));
+      cb(null, ok);
+    },
+    credentials: true,
+  })
+);
+
+// Must come BEFORE express.json so the signature is checked against the raw bytes
+app.post("/payments/webhook", express.raw({ type: "application/json" }), razorpayWebhook);
+
 app.use(express.json({ limit: "1mb" }));
 if (config.NODE_ENV !== "test") app.use(morgan("dev"));
 
@@ -40,9 +58,12 @@ app.get(
 
 app.use("/courses", courseRouter);
 app.use("/", contentRouter);
-app.use("/videos", videoRouter);
-app.use("/admin", adminRouter);
 app.use("/", learningRouter);
 app.use("/", quizRouter);
+app.use("/", certificateRouter);
+app.use("/videos", videoRouter);
+app.use("/admin", adminRouter);
+app.use("/payments", paymentRouter);
+app.use("/instructor", instructorRouter);
 
 app.use(errorHandler);

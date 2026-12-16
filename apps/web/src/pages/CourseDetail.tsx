@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { api, money } from "../api";
+import { api, loadRazorpay, money } from "../api";
 import { useAuth } from "../auth";
 
 export default function CourseDetail() {
@@ -28,6 +28,35 @@ export default function CourseDetail() {
     }
   }
 
+  async function buy() {
+    setErr("");
+    try {
+      await loadRazorpay();
+      const o = await api("POST", "/payments/order", { courseId: id });
+      const rz = new (window as any).Razorpay({
+        key: o.keyId,
+        amount: o.amount,
+        currency: o.currency,
+        order_id: o.orderId,
+        name: "LMS",
+        description: course.title,
+        prefill: { name: user?.name, email: user?.email },
+        handler: async (resp: any) => {
+          try {
+            await api("POST", "/payments/verify", resp);
+            nav(`/learn/${id}`);
+          } catch (e: any) {
+            setErr(e.message);
+          }
+        },
+      });
+      rz.on("payment.failed", (r: any) => setErr(r.error?.description ?? "Payment failed"));
+      rz.open();
+    } catch (e: any) {
+      setErr(e.message);
+    }
+  }
+
   if (err && !course) return <p className="error">{err}</p>;
   if (!course) return <p className="muted">Loading...</p>;
 
@@ -41,7 +70,11 @@ export default function CourseDetail() {
         {enrolled ? (
           <Link className="btn" to={`/learn/${id}`}>Continue learning</Link>
         ) : user?.role === "STUDENT" ? (
-          course.price === 0 ? <button onClick={enroll}>Enroll for free</button> : <button disabled>Buy (payments in Part 5)</button>
+          course.price === 0 ? (
+            <button onClick={enroll}>Enroll for free</button>
+          ) : (
+            <button onClick={buy}>Buy for {money(course.price, course.currency)}</button>
+          )
         ) : !user ? (
           <Link className="btn" to="/login">Log in to enroll</Link>
         ) : null}

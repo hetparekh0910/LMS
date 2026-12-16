@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api";
-import  Player  from './Player';
+import Player from "./Player";
 
 export default function Learn() {
   const { courseId } = useParams();
@@ -9,6 +9,7 @@ export default function Learn() {
   const [progress, setProgress] = useState<any>(null);
   const [lessonId, setLessonId] = useState<string | null>(null);
   const [err, setErr] = useState("");
+  const [certMsg, setCertMsg] = useState("");
 
   const loadProgress = useCallback(
     () => api("GET", `/courses/${courseId}/progress`).then((r) => setProgress(r.progress)),
@@ -24,6 +25,17 @@ export default function Learn() {
       })
       .catch((e) => setErr(e.message));
   }, [courseId, loadProgress]);
+
+  async function downloadCert() {
+    setCertMsg("");
+    try {
+      const r = await api("GET", `/courses/${courseId}/certificate`);
+      setCertMsg(r.code);
+      window.location.href = r.url; // S3 sends it as an attachment, so the page stays put
+    } catch (e: any) {
+      setCertMsg("Error: " + e.message);
+    }
+  }
 
   if (err) return <p className="error">{err}</p>;
   if (!course || !progress) return <p className="muted">Loading...</p>;
@@ -44,6 +56,13 @@ export default function Learn() {
         {progress.percent}% complete · lessons {progress.lessonsDone}/{progress.lessonsTotal} · quizzes {progress.quizzesPassed}/{progress.quizzesRequired}
         {progress.completed && <span className="ok"> · Course completed!</span>}
       </p>
+      {progress.completed && (
+        <div className="row" style={{ marginBottom: 12 }}>
+          <button onClick={downloadCert}>Download certificate</button>
+          {certMsg && !certMsg.startsWith("Error") && <Link to={`/verify/${certMsg}`}>Verification page</Link>}
+          {certMsg.startsWith("Error") && <span className="error">{certMsg}</span>}
+        </div>
+      )}
       <div className="layout">
         <aside>
           {course.sections.map((s: any) => (

@@ -7,13 +7,28 @@ export default function Admin() {
   const load = () => api("GET", "/admin/courses").then((r) => setCourses(r.courses));
   useEffect(() => { load(); }, []);
 
+  const [stats, setStats] = useState<any>(null);
+  useEffect(() => { api("GET", "/admin/stats").then(setStats).catch(() => undefined); }, []);
+
   const act = (id: string, action: "approve" | "unpublish") =>
     api("POST", `/admin/courses/${id}/${action}`).then(load).catch((e) => setErr(e.message));
 
   return (
     <>
       <h2>Course moderation</h2>
-            {!courses.some((c) => c.status === "PENDING_REVIEW") && (
+            {stats && (
+        <div className="grid" style={{ marginBottom: 16 }}>
+          {([
+            ["Gross sales", stats.gross],
+            ["Platform revenue", stats.platformFee],
+            ["Instructor earnings", stats.instructorNet],
+          ] as [string, number][]).map(([k, v]) => (
+            <div key={k} className="card"><div className="muted">{k}</div><h3 style={{ margin: 0 }}>{(v / 100).toLocaleString("en-IN", { style: "currency", currency: "INR" })}</h3></div>
+          ))}
+          <div className="card"><div className="muted">Paid sales</div><h3 style={{ margin: 0 }}>{stats.sales}</h3></div>
+        </div>
+      )}
+      {!courses.some((c) => c.status === "PENDING_REVIEW") && (
         <p className="muted">No courses are waiting for approval. A course appears here once an instructor clicks "Submit for review" (it needs at least one lesson with a READY video).</p>
       )}
       {err && <div className="error">{err}</div>}

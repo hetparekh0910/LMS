@@ -44,3 +44,14 @@ export async function api<T = any>(method: string, url: string, body?: unknown):
 
 export const money = (paise: number, cur = "INR") =>
   paise === 0 ? "Free" : new Intl.NumberFormat("en-IN", { style: "currency", currency: cur }).format(paise / 100);
+
+export function loadRazorpay() {
+  return new Promise<void>((resolve, reject) => {
+    if ((window as any).Razorpay) return resolve();
+    const s = document.createElement("script");
+    s.src = "https://checkout.razorpay.com/v1/checkout.js";
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error("Could not load Razorpay Checkout"));
+    document.body.appendChild(s);
+  });
+}

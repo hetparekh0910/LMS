@@ -19,6 +19,10 @@ AWS_REGION: z.string().default("ap-south-1"),
     CLOUDFRONT_DOMAIN: z.string().optional(),
   CLOUDFRONT_KEY_PAIR_ID: z.string().optional(),
   CLOUDFRONT_PRIVATE_KEY_PATH: z.string().default("secrets/cf-private.pem"),
+    RAZORPAY_KEY_ID: z.string().optional(),
+  RAZORPAY_KEY_SECRET: z.string().optional(),
+  RAZORPAY_WEBHOOK_SECRET: z.string().optional(),
+  PLATFORM_FEE_PERCENT: z.coerce.number().min(0).max(100).default(20),
 });
 
 export const config = schema.parse(process.env);

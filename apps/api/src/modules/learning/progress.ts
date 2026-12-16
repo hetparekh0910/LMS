@@ -1,4 +1,5 @@
 import { prisma } from "@lms/db";
+import { issueCertificate } from "../certificates/certificate";
 
 // Progress = (completed lessons + passed required quizzes) / (all lessons + required quizzes)
 export async function computeProgress(enrollmentId: string) {
@@ -47,10 +48,12 @@ export async function computeProgress(enrollmentId: string) {
 
   let completedAt = enrollment.completedAt;
   let justCompleted = false;
-  if (percent === 100 && !completedAt) {
+    if (percent === 100 && !completedAt) {
     completedAt = new Date();
-    justCompleted = true; // Part 5 hooks certificate generation here
+    justCompleted = true;
     await prisma.enrollment.update({ where: { id: enrollmentId }, data: { completedAt } });
+    // Certificate is generated the moment the course is completed
+    await issueCertificate(enrollmentId).catch((e) => console.error("[certificate] failed:", e.message));
   }
 
   return {

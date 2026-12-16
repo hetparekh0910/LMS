@@ -1,10 +1,9 @@
-import { HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { config } from "../config";
 
 export const s3 = new S3Client({
   region: config.AWS_REGION,
-  // Newer SDK versions add checksum params to presigned PUTs, which breaks browser uploads
   requestChecksumCalculation: "WHEN_REQUIRED",
 });
 
@@ -13,6 +12,25 @@ export function presignUpload(key: string, contentType: string, expiresIn = 3600
     s3,
     new PutObjectCommand({ Bucket: config.S3_BUCKET, Key: key, ContentType: contentType }),
     { expiresIn }
+  );
+}
+
+export function presignDownload(key: string, filename: string, expiresIn = 300) {
+  return getSignedUrl(
+    s3,
+    new GetObjectCommand({
+      Bucket: config.S3_BUCKET,
+      Key: key,
+      ResponseContentType: "application/pdf",
+      ResponseContentDisposition: `attachment; filename="${filename}"`,
+    }),
+    { expiresIn }
+  );
+}
+
+export async function putBuffer(key: string, body: Buffer, contentType: string) {
+  await s3.send(
+    new PutObjectCommand({ Bucket: config.S3_BUCKET, Key: key, Body: body, ContentType: contentType })
   );
 }
 
