@@ -9,6 +9,7 @@
   "dependencies": {
     "chart.js": "^4.6.3",
     "hls.js": "^1.5.17",
+    "livekit-client": "^2.26.3",
     "react": "^18.3.1",
     "react-chartjs-2": "^6.0.0",
     "react-dom": "^18.3.1",

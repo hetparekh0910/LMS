@@ -12,6 +12,7 @@ import Learn from "./pages/Learn";
 import MyLearning from "./pages/MyLearning";
 import Quiz from "./pages/Quiz";
 import Verify from "./pages/Verify";
+import LiveRoom from "./pages/LiveRoom";
 
 function Guard({ roles, children }: { roles?: string[]; children: ReactNode }) {
   const { user, ready } = useAuth();
@@ -57,6 +58,7 @@ export default function App() {
           <Route path="/instructor/dashboard" element={<Guard roles={["INSTRUCTOR"]}><Dashboard /></Guard>} />
           <Route path="/instructor/courses/:id" element={<Guard roles={["INSTRUCTOR"]}><Builder /></Guard>} />
           <Route path="/admin" element={<Guard roles={["ADMIN"]}><Admin /></Guard>} />
+          <Route path="/live/:id" element={<Guard><LiveRoom /></Guard>} />
         </Routes>
       </main>
     </>

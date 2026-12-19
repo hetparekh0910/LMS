@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api";
 import Player from "./Player";
+import LivePanel from "./LivePanel";
 
 export default function Learn() {
   const { courseId } = useParams();
@@ -87,6 +88,7 @@ export default function Learn() {
               ))}
             </div>
           )}
+        <LivePanel courseId={courseId!} host={false} />
         </aside>
         <section>
           {lessonId && active?.type === "VIDEO" ? (

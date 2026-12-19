@@ -23,6 +23,9 @@ AWS_REGION: z.string().default("ap-south-1"),
   RAZORPAY_KEY_SECRET: z.string().optional(),
   RAZORPAY_WEBHOOK_SECRET: z.string().optional(),
   PLATFORM_FEE_PERCENT: z.coerce.number().min(0).max(100).default(20),
+    LIVEKIT_URL: z.string().optional(),
+  LIVEKIT_API_KEY: z.string().optional(),
+  LIVEKIT_API_SECRET: z.string().optional(),
 });
 
 export const config = schema.parse(process.env);

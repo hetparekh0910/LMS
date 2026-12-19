@@ -9,7 +9,8 @@
     "test": "vitest run",
     "smoke:part2": "tsx scripts/smoke-part2.ts",
     "smoke:part3": "tsx scripts/smoke-part3.ts",
-    "redis:check": "tsx scripts/redis-check.ts"
+    "redis:check": "tsx scripts/redis-check.ts",
+    "smoke:part6": "tsx scripts/smoke-part6.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1172.0",
@@ -24,6 +25,7 @@
     "express-rate-limit": "^7.4.0",
     "helmet": "^8.0.0",
     "jsonwebtoken": "^9.0.2",
+    "livekit-server-sdk": "^2.20.2",
     "morgan": "^1.10.0",
     "pdf-lib": "^1.17.1",
     "qrcode": "^1.5.4",
