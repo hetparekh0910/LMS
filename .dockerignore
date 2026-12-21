@@ -1,0 +1,8 @@
+node_modules
+**/node_modules
+.env
+secrets
+*.pem
+.git
+dist
+tmp
