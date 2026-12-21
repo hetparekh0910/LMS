@@ -7,11 +7,12 @@
     "infra:down": "docker compose down",
     "dev:api": "npm run dev -w @lms/api",
     "dev:worker": "npm run dev -w @lms/worker",
+    "dev:web": "npm run dev -w @lms/web",
     "db:generate": "npm run generate -w @lms/db",
     "db:migrate": "npm run migrate -w @lms/db --",
     "db:seed": "npm run seed -w @lms/db",
+    "db:seed:catalog": "npm run seed:catalog -w @lms/db",
     "db:studio": "npm run studio -w @lms/db",
-    "test": "npm test -w @lms/api",
-    "dev:web": "npm run dev -w @lms/web"
+    "test": "npm test -w @lms/api"
   }
 }
