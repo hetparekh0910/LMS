@@ -8,9 +8,12 @@ let privateKey: string | null = null;
 
 function loadKey() {
   if (!privateKey) {
-    // repo root is 4 levels above apps/api/src/lib
-    const file = path.resolve(__dirname, "../../../../", config.CLOUDFRONT_PRIVATE_KEY_PATH);
-    privateKey = fs.readFileSync(file, "utf8");
+    if (config.CLOUDFRONT_PRIVATE_KEY) {
+      privateKey = config.CLOUDFRONT_PRIVATE_KEY.replace(/\\n/g, "\n");
+    } else {
+      const file = path.resolve(__dirname, "../../../../", config.CLOUDFRONT_PRIVATE_KEY_PATH);
+      privateKey = fs.readFileSync(file, "utf8");
+    }
   }
   return privateKey;
 }

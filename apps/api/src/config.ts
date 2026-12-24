@@ -26,6 +26,7 @@ AWS_REGION: z.string().default("ap-south-1"),
     LIVEKIT_URL: z.string().optional(),
   LIVEKIT_API_KEY: z.string().optional(),
   LIVEKIT_API_SECRET: z.string().optional(),
+  CLOUDFRONT_PRIVATE_KEY: z.string().optional(),
 });
 
 export const config = schema.parse(process.env);
